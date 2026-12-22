@@ -12,6 +12,7 @@ require_relative "crap/score"
 require_relative "crap/report"
 require_relative "crap/analyzer"
 require_relative "crap/reporters/json"
+require_relative "crap/reporters/cli"
 
 module SimpleCov
   # CRAP (Change Risk Anti-Patterns) scoring on top of SimpleCov coverage.

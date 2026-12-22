@@ -4,6 +4,8 @@
 
 - HTML report: Methods and Files are now side-by-side tabs instead of stacked
   sections, so the files table is one click away on large projects.
+- `examples/rspec` and `examples/minitest`: small runnable projects showing
+  the setup, a flagged method and `fail_on_threshold`. CI runs both.
 
 ## 0.1.0
 

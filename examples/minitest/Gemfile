@@ -1,0 +1,9 @@
+# frozen_string_literal: true
+
+source "https://rubygems.org"
+
+# In your project: gem "simplecov-crap", require: false
+gem "simplecov-crap", path: "../..", require: false
+
+gem "minitest", "~> 5.0"
+gem "rake", "~> 13.0"

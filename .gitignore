@@ -1,0 +1,8 @@
+/coverage/
+/pkg/
+/tmp/
+/vendor/
+/test-results/
+Gemfile.lock
+*.gem
+.superpowers/

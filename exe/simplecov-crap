@@ -1,0 +1,9 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "simplecov-crap"
+# A project's .simplecov may have started SimpleCov during the require above;
+# keep its exit tasks from running in this process.
+SimpleCov.external_at_exit = true
+
+exit SimpleCov::Crap::CLI.new(ARGV).run

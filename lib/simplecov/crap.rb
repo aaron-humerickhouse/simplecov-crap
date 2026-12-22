@@ -19,6 +19,8 @@ require_relative "crap/output"
 require_relative "crap/exit_status"
 require_relative "crap/start"
 require_relative "formatter/crap_formatter"
+require_relative "crap/resultset_loader"
+require_relative "crap/cli"
 
 module SimpleCov
   # CRAP (Change Risk Anti-Patterns) scoring on top of SimpleCov coverage.

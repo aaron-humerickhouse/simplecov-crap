@@ -1,0 +1,18 @@
+{
+  "RSpec": {
+    "coverage": {
+      "/ci/build/lib/calc.rb": {
+        "lines": [null, null, 1, 1, null, 1, 0, 0, 0, 0, 0, null, null, null]
+      }
+    },
+    "timestamp": 1000000000
+  },
+  "Minitest": {
+    "coverage": {
+      "/ci/build/lib/calc.rb": {
+        "lines": [null, null, 1, 1, null, 1, 1, 1, 0, 0, 0, null, null, null]
+      }
+    },
+    "timestamp": 1000000000
+  }
+}

@@ -58,6 +58,41 @@ RSpec.describe SimpleCov::Crap::Reporters::Html do
     end
   end
 
+  describe "methods and files views" do
+    def tab(name)
+      html[%r{<button[^>]*id="tab-#{name}"[^>]*>.*?</button>}m]
+    end
+
+    def panel(name)
+      html[/<section[^>]*id="view-#{name}"[^>]*>/]
+    end
+
+    it "puts Methods and Files side by side as tabs, with counts, Methods selected" do
+      tablist = html[%r{<div class="tabs" role="tablist"[^>]*>.*?</div>}m]
+      expect(tablist.index('id="tab-methods"')).to be < tablist.index('id="tab-files"')
+      expect(tab("methods")).to include('role="tab"').and include('aria-selected="true"').and include("Methods")
+      expect(tab("methods")).to match(/class="count">2</)
+      expect(tab("files")).to include('aria-selected="false"').and include('tabindex="-1"').and include("Files")
+      expect(tab("files")).to match(/class="count">1</)
+    end
+
+    it "shows the methods view and hides the files view until its tab is chosen" do
+      expect(panel("methods")).to include('role="tabpanel"').and include('aria-labelledby="tab-methods"')
+      expect(panel("methods")).not_to include("hidden")
+      expect(panel("files")).to include('aria-labelledby="tab-files"').and include("hidden")
+      expect(html).to include('aria-controls="view-methods"').and include('aria-controls="view-files"')
+    end
+
+    it "keeps both views when JavaScript is off" do
+      expect(html).to match(/<noscript><style>[^<]*\[role="tabpanel"\]\[hidden\][^<]*display: block/m)
+    end
+
+    it "switches views by click and arrow keys" do
+      expect(html).to include('querySelectorAll("[role=tab]")')
+      expect(html).to include("ArrowRight").and include("ArrowLeft")
+    end
+  end
+
   it "has a sortable methods table with one row per method" do
     expect(html.scan("<tr data-score=").size).to eq(2)
     expect(html).to include('data-score="30.0"')

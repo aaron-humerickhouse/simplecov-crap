@@ -229,9 +229,10 @@ off.
 ### HTML
 
 `coverage/crap/index.html` is a single file with no external assets. It
-has summary cards (hover over or tab to one to see what it means), a
-sortable and filterable table of methods and of files, and a source view
-for each file with every method's score next to its
+has summary cards (hover over or tab to one to see what it means), Methods
+and Files tabs that switch between a sortable, filterable table of methods
+and one of files, and a source view for each file with every method's
+score next to its
 `def` line, shaded by risk.
 
 ### JSON

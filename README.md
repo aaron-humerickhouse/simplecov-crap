@@ -30,8 +30,8 @@ picks SimpleCov 0.22; the gem works with both.
 Coverage has to start before your application code loads, so the setup goes
 at the very top of your test helper.
 
-For complete, runnable projects, see [`examples/rspec`](examples/rspec) and
-[`examples/minitest`](examples/minitest).
+For complete, runnable projects, see [`examples/rspec`](https://github.com/aaron-humerickhouse/simplecov-crap/tree/main/examples/rspec) and
+[`examples/minitest`](https://github.com/aaron-humerickhouse/simplecov-crap/tree/main/examples/minitest).
 
 ### New to SimpleCov
 

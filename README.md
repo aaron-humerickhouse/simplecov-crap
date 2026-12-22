@@ -1,6 +1,6 @@
 # simplecov-crap
 
-[![CircleCI](https://dl.circleci.com/status-badge/img/gh/OWNER/simplecov-crap/tree/main.svg?style=shield)](https://dl.circleci.com/status-badge/redirect/gh/OWNER/simplecov-crap/tree/main)
+[![CircleCI](https://dl.circleci.com/status-badge/img/gh/aaron-humerickhouse/simplecov-crap/tree/main.svg?style=shield)](https://dl.circleci.com/status-badge/redirect/gh/aaron-humerickhouse/simplecov-crap/tree/main)
 
 simplecov-crap gives every method in your Ruby project a CRAP score (Change
 Risk Anti-Patterns). The score is high when a method is both complex and

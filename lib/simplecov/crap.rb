@@ -14,9 +14,16 @@ require_relative "crap/analyzer"
 require_relative "crap/reporters/json"
 require_relative "crap/reporters/cli"
 require_relative "crap/reporters/html"
+require_relative "crap/input_builder"
+require_relative "crap/output"
+require_relative "crap/exit_status"
+require_relative "crap/start"
+require_relative "formatter/crap_formatter"
 
 module SimpleCov
   # CRAP (Change Risk Anti-Patterns) scoring on top of SimpleCov coverage.
   module Crap
   end
 end
+
+SimpleCov.singleton_class.prepend(SimpleCov::Crap::ExitStatus::Hook)

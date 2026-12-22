@@ -26,7 +26,7 @@ module SimpleCov
         path = relative(input.path)
         source = File.read(input.path)
         records = MethodExtractor.extract(source: source, path: path)
-        methods = records.map { |record| score_method(record, input.lines) }
+        methods = records.map { |record| score_method(record, input) }
         file_score = aggregate(methods.map(&:score))
         FileScore.new(path: path, method_scores: methods, score: file_score.round(2),
                       crap_load: methods.sum(&:crap_load).round(2),
@@ -38,8 +38,8 @@ module SimpleCov
         nil
       end
 
-      def score_method(record, lines)
-        coverage = CoverageCalculator.coverage(lines: lines, method: record)
+      def score_method(record, input)
+        coverage = CoverageCalculator.coverage(lines: input.lines, method: record, method_hits: input.method_hits)
         score = Score.crap(record.complexity, coverage)
         MethodScore.new(
           name: record.name, line: record.start_line, end_line: record.end_line, complexity: record.complexity,

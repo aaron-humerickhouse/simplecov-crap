@@ -2,8 +2,10 @@
 
 module SimpleCov
   module Crap
-    # Absolute path and SimpleCov line coverage (skipped lines already nil).
-    FileInput = Struct.new(:path, :lines, keyword_init: true)
+    # Absolute path, SimpleCov line coverage (skipped lines already nil) and,
+    # when SimpleCov collected method coverage, call counts by def start line
+    # (nil for a method skipped by :nocov:).
+    FileInput = Struct.new(:path, :lines, :method_hits, keyword_init: true)
 
     MethodScore = Struct.new(:name, :line, :end_line, :complexity, :coverage, :score, :crap_load, :crappy,
                              keyword_init: true)

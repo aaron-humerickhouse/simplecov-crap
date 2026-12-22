@@ -33,3 +33,8 @@ Metrics/ClassLength:
 
 Layout/LineLength:
   Max: 120
+
+# The examples need branchy methods for the CRAP report to have something to score.
+Metrics/CyclomaticComplexity:
+  Exclude:
+    - "examples/*/lib/**/*"

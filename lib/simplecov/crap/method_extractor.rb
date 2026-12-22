@@ -36,6 +36,16 @@ module SimpleCov
         within_namespace(node.constant_path.slice) { super }
       end
 
+      # `Point = Struct.new(:x) do ... end`, `Thing = Class.new { ... }`,
+      # `Value = Data.define(:a) do ... end`: methods in the block belong to
+      # the constant being assigned.
+      def visit_constant_write_node(node)
+        value = node.value
+        return super unless value.is_a?(Prism::CallNode) && value.block.is_a?(Prism::BlockNode)
+
+        within_namespace(node.name.to_s) { super }
+      end
+
       def visit_singleton_class_node(node)
         label = node.expression.is_a?(Prism::SelfNode) ? namespace_name : node.expression.slice
         @singleton.push(label)

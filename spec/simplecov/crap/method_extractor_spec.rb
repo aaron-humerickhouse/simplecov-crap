@@ -29,6 +29,18 @@ RSpec.describe SimpleCov::Crap::MethodExtractor do
       expect(extract("def t; end").map(&:name)).to eq(["Object#t"])
     end
 
+    it "names methods in Struct.new / Class.new / Data.define blocks after the constant" do
+      src = <<~RUBY
+        module A
+          Point = Struct.new(:x) do
+            def norm; end
+          end
+          Thing = Class.new { def go; end }
+        end
+      RUBY
+      expect(extract(src).map(&:name)).to eq(["A::Point#norm", "A::Thing#go"])
+    end
+
     it "names methods on other receivers by the receiver's source" do
       expect(extract("class C; def obj.w; end; end").map(&:name)).to eq(["obj.w"])
     end

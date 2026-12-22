@@ -22,6 +22,6 @@ Gem::Specification.new do |spec|
 
   spec.metadata["rubygems_mfa_required"] = "true"
 
-  spec.add_dependency "prism", ">= 1.0"
-  spec.add_dependency "simplecov", ">= 0.22"
+  spec.add_dependency "prism", ">= 1.0", "< 2"
+  spec.add_dependency "simplecov", ">= 0.22", "< 2"
 end

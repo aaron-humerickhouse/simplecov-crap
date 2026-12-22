@@ -64,7 +64,7 @@ module SimpleCov
       end
 
       # SimpleCov::Result applies the project's filters (relative to root) and
-      # :nocov: handling, exactly as in a live run.
+      # nocov-block handling, exactly as in a live run.
       def build_inputs(remapped, root)
         previous_root = SimpleCov.root
         SimpleCov.root(root)

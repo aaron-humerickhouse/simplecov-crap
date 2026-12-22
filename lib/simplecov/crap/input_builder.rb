@@ -6,7 +6,7 @@ module SimpleCov
     module InputBuilder
       module_function
 
-      # Lines inside :nocov: blocks become nil, so they don't count either way.
+      # Lines inside nocov blocks become nil, so they don't count either way.
       def from_source_files(files:)
         files.map do |file|
           lines = file.lines.map { |line| line.skipped? ? nil : line.coverage }

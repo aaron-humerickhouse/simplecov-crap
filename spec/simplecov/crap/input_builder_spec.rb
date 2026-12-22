@@ -3,15 +3,21 @@
 require "stringio"
 
 RSpec.describe SimpleCov::Crap::InputBuilder do
-  it "turns SimpleCov source files into inputs with :nocov: lines made irrelevant" do
+  it "turns SimpleCov source files into inputs with skipped (nocov) lines made irrelevant" do
     Dir.mktmpdir do |dir|
       path = File.join(dir, "skip.rb")
+      # SimpleCov 1.x deprecates the :nocov: token in favour of block comments.
+      open_tag, close_tag = if Gem::Version.new(SimpleCov::VERSION) >= Gem::Version.new("1.0")
+                              ["# simplecov:disable", "# simplecov:enable"]
+                            else
+                              ["# :nocov:", "# :nocov:"]
+                            end
       File.write(path, <<~RUBY)
         class Skip
           def hidden
-            # :nocov:
+            #{open_tag}
             raise "never"
-            # :nocov:
+            #{close_tag}
           end
         end
       RUBY

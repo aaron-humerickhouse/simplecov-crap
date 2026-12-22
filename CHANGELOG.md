@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- HTML report: Methods and Files are now side-by-side tabs instead of stacked
+  sections, so the files table is one click away on large projects.
+
 ## 0.1.0
 
 - Per-method CRAP scores from SimpleCov line coverage and Prism-based

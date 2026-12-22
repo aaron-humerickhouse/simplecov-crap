@@ -17,16 +17,40 @@ module SimpleCov
           @config = config
         end
 
+        def record_error(error, config)
+          @error = error
+          @config = config
+        end
+
         def reset!
           @report = nil
           @config = nil
+          @error = nil
         end
 
         def apply!(stderr: $stderr)
-          return unless @report && @config&.fail_on_threshold && @report.failing?
+          return unless @config&.fail_on_threshold && final_process?
 
-          stderr.puts("simplecov-crap: CRAP thresholds exceeded")
+          message = failure_message
+          return unless message
+
+          stderr.puts("simplecov-crap: #{message}")
           Kernel.exit(FAILURE)
+        end
+
+        private
+
+        # SimpleCov 0.22 formats in every parallel_tests worker but checks
+        # its own thresholds only in the last; a worker's partial result
+        # must not fail the build.
+        def final_process?
+          !SimpleCov.respond_to?(:final_result_process?) || SimpleCov.final_result_process?
+        end
+
+        def failure_message
+          return "could not build the CRAP report (#{@error.class}: #{@error.message})" if @error
+
+          "CRAP thresholds exceeded" if @report&.failing?
         end
       end
 

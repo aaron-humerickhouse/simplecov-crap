@@ -24,7 +24,7 @@ module SimpleCov
         end
 
         def render
-          ERB.new(File.read(TEMPLATE), trim_mode: "-").result(binding)
+          ERB.new(File.read(TEMPLATE, encoding: "UTF-8"), trim_mode: "-").result(binding)
         end
 
         def write(dir)

@@ -24,6 +24,13 @@ RSpec.describe SimpleCov::Crap::Configuration do
       expect(SimpleCov::Crap.configuration.method_threshold).to eq(12)
     end
 
+    it "rejects invalid values as soon as the block returns" do
+      expect { SimpleCov::Crap.configure { |c| c.method_threshold = "30" } }
+        .to raise_error(ArgumentError, /method_threshold/)
+    ensure
+      SimpleCov::Crap.reset_configuration!
+    end
+
     it "restores defaults on reset_configuration!" do
       SimpleCov::Crap.configure { |c| c.method_threshold = 12 }
       SimpleCov::Crap.reset_configuration!

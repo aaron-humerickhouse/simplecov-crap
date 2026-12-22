@@ -24,7 +24,7 @@ module SimpleCov
 
       def score_file(input, skipped)
         path = relative(input.path)
-        source = File.read(input.path)
+        source = File.read(input.path, encoding: "UTF-8").scrub
         records = MethodExtractor.extract(source: source, path: path)
         methods = records.map { |record| score_method(record, input) }
         file_score = aggregate(methods.map(&:score))

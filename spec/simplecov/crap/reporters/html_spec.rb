@@ -53,6 +53,25 @@ RSpec.describe SimpleCov::Crap::Reporters::Html do
     expect(html.rstrip).to end_with("</html>")
   end
 
+  context "when the locale isn't UTF-8 (LANG=C)" do
+    around do |example|
+      previous = Encoding.default_external
+      Encoding.default_external = Encoding::US_ASCII
+      example.run
+    ensure
+      Encoding.default_external = previous
+    end
+
+    it "renders UTF-8 source, and replaces bytes that aren't valid UTF-8" do
+      src = "# caf\u00e9\nclass E\n  def m\n    \"\xFF\"\n  end\nend\n".b
+      report = ReportFactory.build(files: { "lib/e.rb" => [src, [nil, 1, 1, 1, nil, nil]] })
+      html = described_class.new(report).render
+      expect(html.encoding).to eq(Encoding::UTF_8)
+      expect(html).to include("caf\u00e9")
+      expect(html).to include("E#m")
+    end
+  end
+
   it "renders a report with no methods" do
     html = described_class.new(ReportFactory.empty_report).render
     expect(html).to include("CRAP %")

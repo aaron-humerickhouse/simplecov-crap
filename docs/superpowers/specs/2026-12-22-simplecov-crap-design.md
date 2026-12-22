@@ -68,7 +68,8 @@ scores `comp² + comp`.
   without bundled Prism. No syntax newer than 3.0 in the gem's lib/ (no
   `it`, no anonymous block/rest forwarding, no `Data`).
   Development pinned to 3.4.7 via `.tool-versions`.
-- `simplecov >= 0.22`.
+- `simplecov >= 0.22`. SimpleCov 1.x requires Ruby >= 3.3, so Ruby 3.0–3.2
+  resolve to 0.22: the gem must work with both lines.
 - Open source (MIT), public repo. CI is CircleCI on Linux Docker executors,
   testing every Ruby minor from 3.0 up (3.0, 3.1, 3.2, 3.3, 3.4, 4.0 today).
   CircleCI's open-source allowance (400,000 Linux credits/month) applies
@@ -237,9 +238,16 @@ A method's relevant lines are its range **minus**:
 - line ranges of nested `def`s (scored separately).
 
 For a single-line method (endless `def foo = x`, or `def foo; x; end`),
-the def line *is* the body. Loading the file gives that line a hit count
-of 1, and each call adds to it. The method counts as covered only when the
-line's hit count is ≥ 2. The README documents this heuristic.
+the def line *is* the body:
+- With SimpleCov method coverage (`enable_coverage :method`, SimpleCov
+  1.x / Ruby >= 3.3; `SimpleCov::Crap.start` turns it on when available),
+  the method is covered iff it was called.
+- Without it, `def foo; x; end` is hit once at load and again per call, so
+  it counts as covered at a hit count ≥ 2.
+- Without it, an endless one-liner can't be measured: Ruby never re-counts
+  its line when the method runs (verified on Ruby 3.4). It counts as
+  covered rather than reported as falsely untested.
+The README documents these rules.
 
 ## Resultset input for the CLI (my call)
 

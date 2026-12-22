@@ -1,0 +1,59 @@
+version: 2.1
+
+# Public repo: build logs are public. Nothing here uses contexts or project
+# secrets, and no step prints the environment.
+
+jobs:
+  test:
+    parameters:
+      ruby:
+        type: string
+    docker:
+      - image: cimg/ruby:<< parameters.ruby >>
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - gems-v1-<< parameters.ruby >>-{{ checksum "simplecov-crap.gemspec" }}-{{ checksum "Gemfile" }}
+      - run: bundle config set path vendor/bundle
+      - run: bundle install
+      - save_cache:
+          key: gems-v1-<< parameters.ruby >>-{{ checksum "simplecov-crap.gemspec" }}-{{ checksum "Gemfile" }}
+          paths:
+            - vendor/bundle
+      - run:
+          name: RSpec (dogfoods simplecov-crap via spec/spec_helper.rb)
+          command: bundle exec rspec --format progress --format RspecJunitFormatter --out test-results/rspec.xml
+      - store_test_results:
+          path: test-results
+      - store_artifacts:
+          path: coverage/crap
+          destination: crap-report
+
+  lint:
+    docker:
+      - image: cimg/ruby:4.0
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - gems-v1-lint-{{ checksum "simplecov-crap.gemspec" }}-{{ checksum "Gemfile" }}
+      - run: bundle config set path vendor/bundle
+      - run: bundle install
+      - save_cache:
+          key: gems-v1-lint-{{ checksum "simplecov-crap.gemspec" }}-{{ checksum "Gemfile" }}
+          paths:
+            - vendor/bundle
+      - run: bundle exec rubocop
+
+workflows:
+  ci:
+    jobs:
+      - lint
+      - test:
+          name: test-ruby-<< matrix.ruby >>
+          matrix:
+            parameters:
+              # Every Ruby 3+ minor with a cimg/ruby image (checked 2026-12-22).
+              # Add "4.1" once cimg/ruby:4.1 is published. Never drop a version.
+              ruby: ["3.0", "3.1", "3.2", "3.3", "3.4", "4.0"]

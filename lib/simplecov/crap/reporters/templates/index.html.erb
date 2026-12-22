@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<%- s = report.summary -%>
+<%- config = report.config -%>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRAP report</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --panel: #ffffff; --ink: #1d1d1f; --muted: #6b6b70; --rule: #e3e3e0;
+    --low: #2f7d4f; --low-bg: #e8f4ec; --medium: #9a6700; --medium-bg: #fdf3dc;
+    --high: #b42318; --high-bg: #fdecea; --accent: #3b5bdb;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151517; --panel: #1f1f22; --ink: #ececec; --muted: #9a9aa0; --rule: #2e2e33;
+      --low: #6fcf97; --low-bg: #16301f; --medium: #f2c94c; --medium-bg: #33290f;
+      --high: #ff7b72; --high-bg: #3a1714; --accent: #8ca3ff;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  header, main { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+  header { padding-top: 32px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 32px 0 12px; }
+  .meta { color: var(--muted); font-size: 13px; margin: 0; }
+  .status { display: inline-block; margin-top: 12px; padding: 4px 10px; border-radius: 999px; font-weight: 600;
+            font-size: 13px; }
+  .status.pass { background: var(--low-bg); color: var(--low); }
+  .status.fail { background: var(--high-bg); color: var(--high); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 20px; }
+  .card { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; }
+  .card .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .card .value { font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .card.bad .value { color: var(--high); }
+  .panel { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+  .toolbar { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--rule); }
+  .toolbar input { flex: 1; max-width: 360px; padding: 6px 10px; border: 1px solid var(--rule); border-radius: 6px;
+                   background: var(--bg); color: var(--ink); font: inherit; }
+  .toolbar .hint { color: var(--muted); font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 7px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600;
+       cursor: pointer; user-select: none; white-space: nowrap; }
+  th[aria-sort="ascending"]::after { content: " ▲"; }
+  th[aria-sort="descending"]::after { content: " ▼"; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.name { font-family: var(--mono); font-size: 13px; word-break: break-all; }
+  tr:last-child td { border-bottom: 0; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .pill { display: inline-block; min-width: 56px; padding: 1px 8px; border-radius: 6px; font-weight: 600;
+          text-align: right; font-variant-numeric: tabular-nums; }
+  .pill.low { background: var(--low-bg); color: var(--low); }
+  .pill.medium { background: var(--medium-bg); color: var(--medium); }
+  .pill.high { background: var(--high-bg); color: var(--high); }
+  .flag { color: var(--high); font-weight: 600; }
+  .empty { padding: 16px; color: var(--muted); }
+  .file-view { display: none; margin-top: 32px; }
+  .file-view:target { display: block; }
+  .file-view h2 { font-family: var(--mono); font-size: 15px; }
+  .source { font-family: var(--mono); font-size: 12.5px; }
+  .source td { padding: 0 10px; border: 0; white-space: pre; }
+  .source td.ln { color: var(--muted); text-align: right; width: 1%; user-select: none; }
+  .source td.sc { width: 1%; text-align: right; }
+  .source tr.low, .source tr.body-low { background: var(--low-bg); }
+  .source tr.medium, .source tr.body-medium { background: var(--medium-bg); }
+  .source tr.high, .source tr.body-high { background: var(--high-bg); }
+  .source tr.low td.sc, .source tr.medium td.sc, .source tr.high td.sc { font-weight: 700; }
+  .legend { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+  footer { max-width: 1200px; margin: 40px auto; padding: 0 24px; color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>CRAP report</h1>
+  <p class="meta">Generated <%= h report.generated_at.utc.strftime("%Y-%m-%d %H:%M:%S UTC") %> ·
+    method threshold <%= h config.method_threshold %> ·
+    file threshold <%= h(config.file_threshold || "off") %> (<%= h config.file_score %>) ·
+    CRAP % threshold <%= h(config.crap_percent_threshold || "off") %></p>
+  <%- if report.failing? -%>
+  <span class="status fail">Thresholds exceeded</span>
+  <%- else -%>
+  <span class="status pass">Within thresholds</span>
+  <%- end -%>
+  <div class="cards">
+    <div class="card"><div class="label">Methods</div><div class="value"><%= h s.method_count %></div></div>
+    <div class="card<%= ' bad' if s.crappy_methods.positive? %>"><div class="label">Crappy methods</div><div class="value"><%= h s.crappy_methods %></div></div>
+    <div class="card<%= ' bad' if s.crap_percent_violation %>"><div class="label">CRAP %</div><div class="value"><%= h s.crap_percent %></div></div>
+    <div class="card"><div class="label">CRAP load</div><div class="value"><%= h s.crap_load %></div></div>
+    <div class="card"><div class="label">Total CRAP</div><div class="value"><%= h s.total_crap %></div></div>
+    <div class="card"><div class="label">Worst method</div><div class="value"><%= h s.max_score %></div></div>
+    <div class="card<%= ' bad' if s.file_violations.positive? %>"><div class="label">File violations</div><div class="value"><%= h s.file_violations %></div></div>
+  </div>
+  <p class="legend">Bands: <span class="pill low">≤ <%= LOW_MAX %></span> <span class="pill medium">below <%= h config.method_threshold %></span> <span class="pill high">≥ <%= h config.method_threshold %></span></p>
+</header>
+<main>
+  <h2>Methods</h2>
+  <div class="panel">
+    <div class="toolbar"><input type="search" placeholder="Filter methods or files…" data-filter="methods-table" aria-label="Filter methods"><span class="hint">Click a column to sort</span></div>
+    <%- if report.all_methods.empty? -%>
+    <p class="empty">No methods found.</p>
+    <%- else -%>
+    <table id="methods-table">
+      <thead><tr>
+        <th data-sort="num" class="num">Score</th>
+        <th data-sort="num" class="num">Complexity</th>
+        <th data-sort="num" class="num">Coverage</th>
+        <th data-sort="num" class="num">CRAP load</th>
+        <th data-sort="text">Method</th>
+        <th data-sort="text">Location</th>
+      </tr></thead>
+      <tbody>
+      <%- report.all_methods.each do |file, method| -%>
+        <tr data-score="<%= h method.score %>">
+          <td class="num" data-value="<%= h method.score %>"><span class="pill <%= band(method.score) %>"><%= h method.score %></span></td>
+          <td class="num" data-value="<%= h method.complexity %>"><%= h method.complexity %></td>
+          <td class="num" data-value="<%= h method.coverage %>"><%= h percent(method.coverage) %></td>
+          <td class="num" data-value="<%= h method.crap_load %>"><%= h method.crap_load %></td>
+          <td class="name"><%= h method.name %></td>
+          <td class="name"><a href="#file-<%= file_index[file.path] %>"><%= h file.path %>:<%= h method.line %></a></td>
+        </tr>
+      <%- end -%>
+      </tbody>
+    </table>
+    <%- end -%>
+  </div>
+
+  <h2>Files</h2>
+  <div class="panel">
+    <div class="toolbar"><input type="search" placeholder="Filter files…" data-filter="files-table" aria-label="Filter files"><span class="hint">File score: <%= h config.file_score %> of method scores</span></div>
+    <%- if report.files.empty? -%>
+    <p class="empty">No files analysed.</p>
+    <%- else -%>
+    <table id="files-table">
+      <thead><tr>
+        <th data-sort="num" class="num">Score</th>
+        <th data-sort="num" class="num">Methods</th>
+        <th data-sort="num" class="num">CRAP load</th>
+        <th data-sort="text">File</th>
+      </tr></thead>
+      <tbody>
+      <%- report.files.each_with_index do |file, i| -%>
+        <tr data-file-score="<%= h file.score %>">
+          <td class="num" data-value="<%= h file.score %>"><%= h file.score %><%= ' <span class="flag">over</span>' if file.violation %></td>
+          <td class="num" data-value="<%= file.method_scores.size %>"><%= file.method_scores.size %></td>
+          <td class="num" data-value="<%= h file.crap_load %>"><%= h file.crap_load %></td>
+          <td class="name"><a href="#file-<%= i %>"><%= h file.path %></a></td>
+        </tr>
+      <%- end -%>
+      </tbody>
+    </table>
+    <%- end -%>
+  </div>
+
+  <%- if report.skipped.any? -%>
+  <h2>Skipped</h2>
+  <div class="panel"><table>
+    <thead><tr><th>File</th><th>Reason</th></tr></thead>
+    <tbody>
+    <%- report.skipped.each do |skipped| -%>
+      <tr><td class="name"><%= h skipped.path %></td><td><%= h skipped.reason %></td></tr>
+    <%- end -%>
+    </tbody>
+  </table></div>
+  <%- end -%>
+
+  <%- report.files.each_with_index do |file, i| -%>
+  <%- marks = line_marks(file) -%>
+  <section class="file-view" id="file-<%= i %>">
+    <h2><%= h file.path %> — <%= h file.score %></h2>
+    <div class="panel"><table class="source">
+      <tbody>
+      <%- file.source_lines.each_with_index do |code, idx| -%>
+      <%- n = idx + 1; mark = marks[n] -%>
+        <tr class="<%= line_class(mark) %>" id="file-<%= i %>-L<%= n %>"><td class="ln"><%= n %></td><td class="sc"><%= h(mark[1].score) if mark && mark[0] == :def %></td><td><%= h code %></td></tr>
+      <%- end -%>
+      </tbody>
+    </table></div>
+  </section>
+  <%- end -%>
+</main>
+<footer>simplecov-crap <%= h SimpleCov::Crap::VERSION %></footer>
+<script>
+(function () {
+  document.querySelectorAll("th[data-sort]").forEach(function (th) {
+    th.addEventListener("click", function () {
+      var table = th.closest("table"), tbody = table.tBodies[0];
+      var index = Array.prototype.indexOf.call(th.parentNode.children, th);
+      var asc = th.getAttribute("aria-sort") !== "ascending";
+      table.querySelectorAll("th").forEach(function (other) { other.removeAttribute("aria-sort"); });
+      th.setAttribute("aria-sort", asc ? "ascending" : "descending");
+      var numeric = th.getAttribute("data-sort") === "num";
+      var rows = Array.prototype.slice.call(tbody.rows);
+      rows.sort(function (a, b) {
+        var x = a.cells[index], y = b.cells[index];
+        var vx = x.getAttribute("data-value") || x.textContent, vy = y.getAttribute("data-value") || y.textContent;
+        var cmp = numeric ? parseFloat(vx) - parseFloat(vy) : vx.localeCompare(vy);
+        return asc ? cmp : -cmp;
+      });
+      rows.forEach(function (row) { tbody.appendChild(row); });
+    });
+  });
+  document.querySelectorAll("input[data-filter]").forEach(function (input) {
+    input.addEventListener("input", function () {
+      var table = document.getElementById(input.getAttribute("data-filter"));
+      if (!table) return;
+      var needle = input.value.toLowerCase();
+      Array.prototype.forEach.call(table.tBodies[0].rows, function (row) {
+        row.style.display = row.textContent.toLowerCase().indexOf(needle) === -1 ? "none" : "";
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

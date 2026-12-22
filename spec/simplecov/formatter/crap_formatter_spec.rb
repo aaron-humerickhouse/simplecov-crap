@@ -47,9 +47,39 @@ RSpec.describe SimpleCov::Formatter::CrapFormatter do
         .and output(/CRAP thresholds exceeded/).to_stderr
     end
 
+    it "leaves the decision to the final process of a parallel run" do
+      # SimpleCov 0.22 formats in every parallel_tests worker, each with only part of the coverage.
+      SimpleCov::Crap.configuration.fail_on_threshold = true
+      run_formatter
+      allow(SimpleCov).to receive(:final_result_process?).and_return(false)
+      expect { SimpleCov::Crap::ExitStatus.apply! }.not_to raise_error
+    end
+
     it "does nothing when fail_on_threshold is off" do
       run_formatter
       expect { SimpleCov::Crap::ExitStatus.apply! }.not_to raise_error
+    end
+
+    context "when the report can't be built" do
+      def run_broken_formatter
+        # Bypasses configure's validation, as a later direct assignment would.
+        SimpleCov::Crap.configuration.method_threshold = "30"
+        result = SimpleCov::Result.new({ source_path => { "lines" => ReportFactory::CALC_LINES.dup } })
+        expect { described_class.new.format(result) }.to raise_error(ArgumentError)
+      end
+
+      it "exits 1 with fail_on_threshold on, since thresholds can't be checked" do
+        SimpleCov::Crap.configuration.fail_on_threshold = true
+        run_broken_formatter
+        expect { SimpleCov::Crap::ExitStatus.apply! }
+          .to raise_error(SystemExit) { |e| expect(e.status).to eq(1) }
+          .and output(/could not build the CRAP report.*method_threshold/).to_stderr
+      end
+
+      it "does nothing with fail_on_threshold off" do
+        run_broken_formatter
+        expect { SimpleCov::Crap::ExitStatus.apply! }.not_to raise_error
+      end
     end
 
     it "does nothing when no report was recorded" do

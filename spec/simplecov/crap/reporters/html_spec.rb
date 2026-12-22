@@ -27,6 +27,37 @@ RSpec.describe SimpleCov::Crap::Reporters::Html do
     expect(html).to include("50.0").and include("5.17").and include("31.0")
   end
 
+  describe "summary card tooltips" do
+    def tip(id)
+      html[%r{<div class="tip" role="tooltip" id="#{id}">(.*?)</div>}m, 1]
+    end
+
+    it "gives every card a tooltip that keyboard focus also opens" do
+      ids = html.scan(/<div class="card[^"]*" tabindex="0" aria-describedby="([^"]+)"/).flatten
+      expect(ids).to eq(%w[tip-methods tip-crappy tip-crap-percent tip-crap-load tip-total-crap tip-worst
+                           tip-file-violations])
+      ids.each { |id| expect(tip(id)).not_to be_nil }
+    end
+
+    it "explains each figure using this report's thresholds and data" do
+      expect(tip("tip-crappy")).to include("at or above the method threshold (30)")
+      expect(tip("tip-crap-percent")).to include("crappy methods ÷ methods").and include("No CRAP % threshold")
+      expect(tip("tip-crap-load")).to include("complexity × (1 − coverage) + complexity ÷ 30")
+      expect(tip("tip-worst")).to include("Calc#classify").and include("lib/calc.rb:5")
+      expect(tip("tip-file-violations")).to include("No file threshold")
+    end
+
+    it "states the thresholds when they are set" do
+      config = SimpleCov::Crap::Configuration.new
+      config.crap_percent_threshold = 5
+      config.file_threshold = 100
+      config.file_score = :max
+      html = described_class.new(ReportFactory.calc_report(config: config)).render
+      expect(html).to include("Fails when CRAP % is above 5")
+      expect(html).to include("scoring above the file threshold (100)").and include("highest method score")
+    end
+  end
+
   it "has a sortable methods table with one row per method" do
     expect(html.scan("<tr data-score=").size).to eq(2)
     expect(html).to include('data-score="30.0"')
@@ -51,6 +82,25 @@ RSpec.describe SimpleCov::Crap::Reporters::Html do
     expect(html).to include("&lt;/script&gt;&lt;b&gt;&amp;")
     expect(html).not_to include("</script><b>")
     expect(html.rstrip).to end_with("</html>")
+  end
+
+  context "when the locale isn't UTF-8 (LANG=C)" do
+    around do |example|
+      previous = Encoding.default_external
+      Encoding.default_external = Encoding::US_ASCII
+      example.run
+    ensure
+      Encoding.default_external = previous
+    end
+
+    it "renders UTF-8 source, and replaces bytes that aren't valid UTF-8" do
+      src = "# caf\u00e9\nclass E\n  def m\n    \"\xFF\"\n  end\nend\n".b
+      report = ReportFactory.build(files: { "lib/e.rb" => [src, [nil, 1, 1, 1, nil, nil]] })
+      html = described_class.new(report).render
+      expect(html.encoding).to eq(Encoding::UTF_8)
+      expect(html).to include("caf\u00e9")
+      expect(html).to include("E#m")
+    end
   end
 
   it "renders a report with no methods" do

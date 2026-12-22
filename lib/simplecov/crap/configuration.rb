@@ -72,9 +72,11 @@ module SimpleCov
         @configuration ||= Configuration.new
       end
 
+      # Validates on return, so a bad value fails at setup time instead of
+      # inside the formatter (where SimpleCov only prints a warning).
       def configure
         yield configuration
-        configuration
+        configuration.validate!
       end
 
       def reset_configuration!

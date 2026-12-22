@@ -7,6 +7,10 @@ require_relative "crap/complexity_counter"
 require_relative "crap/method_record"
 require_relative "crap/method_extractor"
 require_relative "crap/coverage_calculator"
+require_relative "crap/thresholds"
+require_relative "crap/score"
+require_relative "crap/report"
+require_relative "crap/analyzer"
 
 module SimpleCov
   # CRAP (Change Risk Anti-Patterns) scoring on top of SimpleCov coverage.

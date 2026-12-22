@@ -27,6 +27,37 @@ RSpec.describe SimpleCov::Crap::Reporters::Html do
     expect(html).to include("50.0").and include("5.17").and include("31.0")
   end
 
+  describe "summary card tooltips" do
+    def tip(id)
+      html[%r{<div class="tip" role="tooltip" id="#{id}">(.*?)</div>}m, 1]
+    end
+
+    it "gives every card a tooltip that keyboard focus also opens" do
+      ids = html.scan(/<div class="card[^"]*" tabindex="0" aria-describedby="([^"]+)"/).flatten
+      expect(ids).to eq(%w[tip-methods tip-crappy tip-crap-percent tip-crap-load tip-total-crap tip-worst
+                           tip-file-violations])
+      ids.each { |id| expect(tip(id)).not_to be_nil }
+    end
+
+    it "explains each figure using this report's thresholds and data" do
+      expect(tip("tip-crappy")).to include("at or above the method threshold (30)")
+      expect(tip("tip-crap-percent")).to include("crappy methods ÷ methods").and include("No CRAP % threshold")
+      expect(tip("tip-crap-load")).to include("complexity × (1 − coverage) + complexity ÷ 30")
+      expect(tip("tip-worst")).to include("Calc#classify").and include("lib/calc.rb:5")
+      expect(tip("tip-file-violations")).to include("No file threshold")
+    end
+
+    it "states the thresholds when they are set" do
+      config = SimpleCov::Crap::Configuration.new
+      config.crap_percent_threshold = 5
+      config.file_threshold = 100
+      config.file_score = :max
+      html = described_class.new(ReportFactory.calc_report(config: config)).render
+      expect(html).to include("Fails when CRAP % is above 5")
+      expect(html).to include("scoring above the file threshold (100)").and include("highest method score")
+    end
+  end
+
   it "has a sortable methods table with one row per method" do
     expect(html.scan("<tr data-score=").size).to eq(2)
     expect(html).to include('data-score="30.0"')

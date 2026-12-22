@@ -8,7 +8,8 @@
   Total CRAP.
 - Method, file and CRAP % thresholds, with optional CI failure
   (`fail_on_threshold`).
-- Terminal, self-contained HTML and JSON reports.
+- Terminal, self-contained HTML and JSON reports; the HTML summary cards have
+  tooltips explaining each figure.
 - `SimpleCov::Crap.start` for one-line setup.
 - `simplecov-crap` command for reports from stored or merged resultsets, with
   `--path-prefix` remapping.

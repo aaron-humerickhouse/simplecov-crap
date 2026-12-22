@@ -37,6 +37,15 @@
   .card .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
   .card .value { font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; }
   .card.bad .value { color: var(--high); }
+  .card { position: relative; cursor: help; }
+  .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .card .label { text-decoration: underline dotted; text-underline-offset: 3px; }
+  .card .tip { display: none; position: absolute; z-index: 10; top: calc(100% + 8px); left: 0; width: max-content;
+               max-width: 300px; padding: 8px 10px; border-radius: 8px; background: var(--ink); color: var(--bg);
+               font-size: 13px; line-height: 1.4; font-weight: 400; text-transform: none; letter-spacing: 0;
+               box-shadow: 0 4px 16px rgba(0, 0, 0, .25); }
+  .card:hover .tip, .card:focus .tip { display: block; }
+  .card:last-child .tip { left: auto; right: 0; }
   .panel { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
   .toolbar { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--rule); }
   .toolbar input { flex: 1; max-width: 360px; padding: 6px 10px; border: 1px solid var(--rule); border-radius: 6px;
@@ -88,13 +97,9 @@
   <span class="status pass">Within thresholds</span>
   <%- end -%>
   <div class="cards">
-    <div class="card"><div class="label">Methods</div><div class="value"><%= h s.method_count %></div></div>
-    <div class="card<%= ' bad' if s.crappy_methods.positive? %>"><div class="label">Crappy methods</div><div class="value"><%= h s.crappy_methods %></div></div>
-    <div class="card<%= ' bad' if s.crap_percent_violation %>"><div class="label">CRAP %</div><div class="value"><%= h s.crap_percent %></div></div>
-    <div class="card"><div class="label">CRAP load</div><div class="value"><%= h s.crap_load %></div></div>
-    <div class="card"><div class="label">Total CRAP</div><div class="value"><%= h s.total_crap %></div></div>
-    <div class="card"><div class="label">Worst method</div><div class="value"><%= h s.max_score %></div></div>
-    <div class="card<%= ' bad' if s.file_violations.positive? %>"><div class="label">File violations</div><div class="value"><%= h s.file_violations %></div></div>
+    <%- summary_cards.each do |c| -%>
+    <div class="card<%= ' bad' if c[:bad] %>" tabindex="0" aria-describedby="<%= c[:id] %>"><div class="label"><%= h c[:label] %></div><div class="value"><%= h c[:value] %></div><div class="tip" role="tooltip" id="<%= c[:id] %>"><%= h c[:tip] %></div></div>
+    <%- end -%>
   </div>
   <p class="legend">Bands: <span class="pill low">≤ <%= LOW_MAX %></span> <span class="pill medium">below <%= h config.method_threshold %></span> <span class="pill high">≥ <%= h config.method_threshold %></span></p>
 </header>
